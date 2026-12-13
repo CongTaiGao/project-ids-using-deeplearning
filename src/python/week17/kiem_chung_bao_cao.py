@@ -23,7 +23,14 @@ NEUT = ROOT / "docs/logs/week12/results/sv1_results/SOTA_SV2_NeuTraLAD_5seeds"
 BANG = doc_cac_bang()
 KQ = []
 HIEN_TAI = {"nhom": None}
-CHI_SO = ["Precision", "Recall", "F1", "F2", "AUROC", "AUPRC"]
+CHI_SO = ["Precision", "Recall", "F1", "F2", "AUROC", "AUPRC"]  # các chỉ số tính lại (F2 vẫn tính, báo cáo đã bỏ từ 13/12)
+
+
+def cot_chi_so(bang):
+    """Tên chỉ số của các cột số theo dòng tiêu đề của bảng (đọc theo tên, không theo vị trí)."""
+    cols = [c.strip() for c in BANG[bang][0][1:]]
+    assert all(c in CHI_SO for c in cols), (bang, cols)
+    return cols
 
 
 def ghi(muc, mo_ta, bc, tl, nguon, dung_sai=None, ghi_chu=""):
@@ -63,7 +70,7 @@ def nhom_rq1():
             assert len(r) == 5, (m, len(r))
             nguon = (f"{'sota_results.csv (week12)' if m in ('Deep SVDD', 'MemAE') else 'GK_02/five_seed_results.csv'}"
                      f", {tap}, 5 lần chia, trung bình ± std mẫu (ddof=1)")
-            for c, cell in zip(CHI_SO, row[1:]):
+            for c, cell in zip(cot_chi_so(bang), row[1:]):
                 v, s = so(cell)
                 ghi(bang, f"{row[0]} {c} (trung bình)", v, r[c].mean(), nguon)
                 ghi(bang, f"{row[0]} {c} (độ lệch chuẩn)", s, r[c].std(ddof=1), nguon)
@@ -267,7 +274,7 @@ def nhom_catbo():
     for bang, idx in [("Bảng 4.7", 1), ("Bảng 4.8", 2)]:
         for row in BANG[bang][1:]:
             f = ab_file(row[0]); rs = ab_tho(f)
-            for c, cell in zip(CHI_SO, row[1:]):
+            for c, cell in zip(cot_chi_so(bang), row[1:]):
                 v, s = so(cell); x = np.array([r[idx][c] for r in rs])
                 ghi(bang, f"{row[0]} {c} (TB)", v, x.mean(), f"GK_01 raw_scores_ablation_split1-3_{f}.npz, T* độc lập")
                 ghi(bang, f"{row[0]} {c} (std)", s, x.std(ddof=1), f"GK_01 {f}")
@@ -281,8 +288,9 @@ def nhom_catbo():
     h49 = {r[0]: r for r in BANG["Bảng 4.9"][1:]}
     for ten, sau, truoc in cap:
         r = h49[ten]
-        for j, c in enumerate(CHI_SO):
-            ghi("Bảng 4.9", f"{ten}: Δ{c}", so(r[1 + j])[0], T[sau][:, j].mean() - T[truoc][:, j].mean(), "GK_01 điểm thô", dung_sai=0.00005 + 1e-9)
+        for k, c in enumerate(cot_chi_so("Bảng 4.9")):
+            j = CHI_SO.index(c)
+            ghi("Bảng 4.9", f"{ten}: Δ{c}", so(r[1 + k])[0], T[sau][:, j].mean() - T[truoc][:, j].mean(), "GK_01 điểm thô", dung_sai=0.00005 + 1e-9)
     h411 = {r[0].replace("trọng số thích nghi", "thích nghi"): r for r in BANG["Bảng 4.11"][1:]}
     ps = {c: [] for c in ["Recall", "F1", "AUROC"]}
     for ten, sau, truoc in cap:
