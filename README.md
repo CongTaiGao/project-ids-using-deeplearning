@@ -39,29 +39,35 @@ This repository presents a study on web request anomaly detection using the SR-B
 ```bash
 Project/
 │
-├── datasets/     # include dataset
-│
-├── docs/         # include documents, logs
-│   │ 
-│   ├─ logs/      # weekly logs
-│   │ 
-│   ├─ notes/     # notes
-│   │ 
-│   ├─ papers/    # references
+├── .streamlit/
 │   │
-│   └─ report/    # thesis report
+│   └─ config.toml  # streamlit configuration
+│ 
+├── datasets/       # include dataset
 │
-├── models/       # include model checkpoints 
+├── docs/           # include documents, logs
+│   │ 
+│   ├─ logs/        # weekly logs
+│   │ 
+│   ├─ notes/       # notes
+│   │ 
+│   ├─ papers/      # references
+│   │
+│   └─ report/      # thesis report, poster, etc
 │
-├── src/          # include source code python & notebook
+├── models/         # include model checkpoints 
+│
+├── src/            # include source code python & notebook
 │   │
-│   ├─ python/    # all python sources including demo.py
+│   ├─ python/      # all python sources including demo
 │   │
-│   └─ snapshots/ # python & notebook snapshots (mostly in /test git branch)
+│   └─ snapshots/   # python & notebook snapshots (mostly in /test git branch)
 │
 ├──.gitignore
 │
-├── README.md   
+├── README.md       # readme: english version
+│
+├── README_vi.md    # readme: vietnamese version
 │
 └── requirements.txt
 ```

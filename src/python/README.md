@@ -140,3 +140,15 @@ A completed run may contain these files under `docs/results/RUN_FOLDER/`:
 - `raw_scores_*.npz`: validation and test scores used for threshold-based evaluation.
 
 A run interrupted before completion may contain only some of these files. The `--view` option requires the corresponding CSV to exist in the selected results folder.
+
+## Run GUI demo
+
+From the repository root, run the Streamlit application:
+
+```bash
+python -m streamlit run src/python/web/streamlit_app.py
+```
+
+Open [http://127.0.0.1:8501](http://127.0.0.1:8501) in a browser. Press `Ctrl+C` in the terminal to stop the application. If the port is in use, add `--server.port 8502` to the command and open `http://127.0.0.1:8502`.
+
+The GUI uses the default MSLG-CAE checkpoint and threshold in `models/default/`, along with the prepared files in `src/python/web/du_lieu/`. Install the dependencies from `requirements.txt` and ensure these files are available before running the demo.

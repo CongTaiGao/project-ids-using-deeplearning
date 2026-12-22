@@ -39,29 +39,35 @@ Repository này trình bày nghiên cứu phát hiện yêu cầu Web bất thư
 ```bash
 Project/
 │
-├── datasets/     # chứa tập dữ liệu
-│
-├── docs/         # chứa tài liệu và nhật ký
-│   │ 
-│   ├─ logs/      # nhật ký theo tuần
-│   │ 
-│   ├─ notes/     # ghi chú
-│   │ 
-│   ├─ papers/    # tài liệu tham khảo
+├── .streamlit/
 │   │
-│   └─ report/    # báo cáo khóa luận
+│   └─ config.toml  # cấu hình giao diện streamlit 
 │
-├── models/       # chứa các checkpoint của mô hình 
+├── datasets/       # chứa tập dữ liệu
 │
-├── src/          # chứa mã nguồn Python và notebook
+├── docs/           # chứa tài liệu và nhật ký
+│   │ 
+│   ├─ logs/        # nhật ký theo tuần
+│   │ 
+│   ├─ notes/       # ghi chú
+│   │ 
+│   ├─ papers/      # tài liệu tham khảo
 │   │
-│   ├─ python/    # toàn bộ mã nguồn Python, bao gồm demo.py
+│   └─ report/      # báo cáo khóa luận, poster, v.v.
+│
+├── models/         # chứa các checkpoint của mô hình 
+│
+├── src/            # chứa mã nguồn Python và notebook
 │   │
-│   └─ snapshots/ # bản lưu mã Python và notebook (chủ yếu ở nhánh Git /test)
+│   ├─ python/      # toàn bộ mã nguồn Python, bao gồm demo
+│   │
+│   └─ snapshots/   # bản lưu mã Python và notebook (chủ yếu ở nhánh Git /test)
 │
 ├──.gitignore
 │
-├── README.md   
+├── README.md       # readme: bản tiếng anh
+│
+├── README_vi.md    # readme: bản tiếng việt  
 │
 └── requirements.txt
 ```
