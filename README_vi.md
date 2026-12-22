@@ -186,6 +186,25 @@ Hiển thị các tùy chọn dòng lệnh:
 python src/python/demo.py --help
 ```
 
+## Chạy bản demo giao diện đồ họa
+
+Từ thư mục gốc của repository, chạy ứng dụng Streamlit bằng lệnh sau:
+
+```bash
+python -m streamlit run src/python/web/streamlit_app.py
+```
+
+Mở trình duyệt và truy cập địa chỉ [http://127.0.0.1:8501](http://127.0.0.1:8501).
+
+Để dừng ứng dụng, nhấn `Ctrl+C` trong terminal.
+
+Nếu cổng 8501 đang được sử dụng, hãy thêm tham số `--server.port 8502` vào câu lệnh và truy cập địa chỉ [http://127.0.0.1:8502](http://127.0.0.1:8502).
+
+Giao diện GUI sử dụng checkpoint và ngưỡng mặc định của MSLG-CAE được lưu trong thư mục `models/default/`, cùng với các tệp dữ liệu đã được chuẩn bị trong `src/python/web/du_lieu/`.
+
+Trước khi chạy bản demo, hãy cài đặt các thư viện phụ thuộc từ file `requirements.txt` và đảm bảo rằng các tệp cần thiết nêu trên đã có đầy đủ.
+
+
 ## Tài liệu
 
 
@@ -198,7 +217,7 @@ python src/python/demo.py --help
 
 ---
 
-*Cập nhật lần cuối: 25/11/2026*
+*Cập nhật lần cuối: 22/12/2026*
 
 
 

@@ -21,9 +21,12 @@ Mặc định dùng checkpoint models/default/mslg_c3_benign_split_986923_seed_9
 tương ứng trong models/default/five_seed_results.csv. CSV có ngưỡng cho cả năm seed. Khi chọn
 seed khác, truyền checkpoint cùng seed bằng --checkpoint.
 
+Các mẫu dựng sẵn lấy từ tập Test SR-BH 2020 của lần chia 1 (seed 986923).
+Nhãn gốc dùng để đối chiếu và có cả trường hợp mô hình dự đoán khác nhãn.
+Khi dùng checkpoint của seed khác, các mẫu này không nhất thiết thuộc tập Test của seed đó.
+
 Ví dụ (chạy từ thư mục gốc repository, sau khi kích hoạt môi trường có PyTorch):
-    python src/python/demo.py "GET /index.php?id=1 HTTP/1.1"
-    python src/python/demo.py "/wp-login.php"
+    python src/python/demo.py "GET /blog/wp-includes/js/wp-embed.min.7z.js HTTP/1.1"
     python src/python/demo.py --tep requests.txt
     python src/python/demo.py --mau
     python src/python/demo.py  # nhập request liên tục; Enter trống để thoát
@@ -92,6 +95,12 @@ def doc_nguong(duong_dan, split_seed):
 
 def chuan_hoa(dong):
     """Như clean_text trong data.prep_web; thêm GET ... HTTP/1.1 nếu người dùng chỉ gõ đường dẫn."""
+    # stdin/argv có thể mang surrogateescape khi terminal gửi byte UTF-8 lỗi.
+    # Thay ký tự không giải mã được bằng khoảng trắng để không làm hỏng lúc in kết quả.
+    dong = "".join(
+        " " if c == "\ufffd" or 0xD800 <= ord(c) <= 0xDFFF else c
+        for c in dong
+    )
     t = unicodedata.normalize("NFKC", dong)
     t = re.sub(r"[\x00-\x1f\x7f]+", " ", t)
     t = re.sub(r"\s+", " ", t).strip().lower()
@@ -125,6 +134,7 @@ def to_mau(chuoi, loi, co_mau):
 
 
 def in_ket_qua(model, vocab, max_len, nguong, dong, co_mau, top, nhan_goc=None):
+    co_ky_tu_loi = "\ufffd" in dong or any(0xD800 <= ord(c) <= 0xDFFF for c in dong)
     chuoi = chuan_hoa(dong)
     diem, loi = cham(model, vocab, max_len, chuoi)
     bat_thuong = diem >= nguong
@@ -132,6 +142,8 @@ def in_ket_qua(model, vocab, max_len, nguong, dong, co_mau, top, nhan_goc=None):
     if co_mau:
         nhan = f"\033[1;{'31' if bat_thuong else '32'}m{nhan}\033[0m"
     print(f"\nRequest  : {to_mau(chuoi, loi, co_mau)}")
+    if co_ky_tu_loi:
+        print("           (ký tự không giải mã được đã được thay bằng khoảng trắng)")
     if len(chuoi) > max_len:
         print(f"           (dài {len(chuoi)} ký tự, mô hình chỉ đọc {max_len} ký tự đầu)")
     la = sorted({c for c in chuoi[:max_len] if c not in vocab})
@@ -148,12 +160,26 @@ def in_ket_qua(model, vocab, max_len, nguong, dong, co_mau, top, nhan_goc=None):
 
 
 def main():
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stderr.reconfigure(encoding="utf-8")
-    ap = argparse.ArgumentParser(description="Chấm điểm bất thường cho request HTTP bằng MSLG-CAE.")
-    ap.add_argument("request", nargs="?", help='ví dụ: "GET /index.php?id=1 HTTP/1.1"; bỏ trống để vào chế độ hỏi đáp')
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(
+        description="Chấm điểm bất thường cho request HTTP bằng MSLG-CAE trên SR-BH 2020.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Ví dụ từ tập Test SR-BH 2020, lần chia 1 (nhãn gốc):\n"
+            f'  python src/python/demo.py "{MAU[0][0]}"\n'
+            f'  python src/python/demo.py "{MAU[2][0]}"\n'
+            "Ví dụ thứ nhất có nhãn Normal; ví dụ thứ hai có nhãn SQL Injection.\n"
+            "Nhãn gốc chỉ để đối chiếu, kết luận do mô hình chấm có thể khác.\n"
+            "  python src/python/demo.py --mau\n\n"
+            "--mau có cả mẫu dự đoán khác nhãn gốc. Với checkpoint seed khác, "
+            "các mẫu này không nhất thiết thuộc tập Test của seed đó."
+        ),
+    )
+    ap.add_argument("request", nargs="?", help="dòng yêu cầu HTTP; bỏ trống để nhập tương tác")
     ap.add_argument("--tep", help="file văn bản, mỗi dòng một request")
-    ap.add_argument("--mau", action="store_true", help="chạy các ví dụ có sẵn")
+    ap.add_argument("--mau", action="store_true", help="chấm các mẫu có nhãn từ Test SR-BH 2020, lần chia 1")
     ap.add_argument("--checkpoint", default=str(CKPT))
     ap.add_argument("--ket_qua", default=str(KET_QUA), help="five_seed_results.csv để lấy T*")
     ap.add_argument("--nguong", type=float, help="tự đặt ngưỡng thay cho T* trong file kết quả")
@@ -175,17 +201,27 @@ def main():
     if args.request:
         dong = [(args.request, None)]
     elif args.tep:
-        with open(args.tep, encoding="utf-8") as f:
+        with open(args.tep, encoding="utf-8", errors="replace") as f:
             dong = [(d.rstrip("\n"), None) for d in f if d.strip()]
     elif args.mau:
-        dong = MAU
+        print("\nMẫu từ tập Test SR-BH 2020, lần chia 1 (seed 986923). "
+              "Nhãn gốc dùng để đối chiếu và có mẫu mô hình dự đoán khác nhãn.")
+        if int(ck["split_seed"]) != 986923:
+            print("Checkpoint đang dùng thuộc lần chia khác; các mẫu này không nhất thiết "
+                  "thuộc tập Test của checkpoint đó.")
+        dong = [(request, label.replace(" (mô hình bỏ sót)", "")) for request, label in MAU]
     else:
         dong = None
     if dong is not None:
         for d, nhan_goc in dong:
             in_ket_qua(model, vocab, max_len, nguong, d, co_mau, args.top, nhan_goc)
         return
-    print('Gõ một request (vd: GET /index.php?id=1 HTTP/1.1) rồi Enter; Enter trống để thoát.')
+    print("Nhập một dòng yêu cầu HTTP rồi nhấn Enter; Enter trống để thoát.")
+    print("Ví dụ từ Test SR-BH 2020, lần chia 1 (nhãn gốc):")
+    print(f"  Bình thường — {MAU[0][0]}")
+    print(f"  Tấn công SQL Injection — {MAU[2][0]}")
+    print("Nhãn gốc chỉ để đối chiếu; kết luận do mô hình chấm có thể khác.")
+    print("Dùng --mau để xem thêm các mẫu có nhãn gốc, gồm cả trường hợp dự đoán khác nhãn.")
     while True:
         try:
             d = input("\n> ").strip()

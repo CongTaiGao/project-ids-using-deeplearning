@@ -188,6 +188,19 @@ Display available command-line options:
 python src/python/demo.py --help
 ```
 
+## Run GUI demo
+
+From the repository root, run the Streamlit application:
+
+```bash
+python -m streamlit run src/python/web/streamlit_app.py
+```
+
+Open [http://127.0.0.1:8501](http://127.0.0.1:8501) in a browser. Press `Ctrl+C` in the terminal to stop the application. If the port is in use, add `--server.port 8502` to the command and open `http://127.0.0.1:8502`.
+
+The GUI uses the default MSLG-CAE checkpoint and threshold in `models/default/`, along with the prepared files in `src/python/web/du_lieu/`. Install the dependencies from `requirements.txt` and ensure these files are available before running the demo.
+
+
 ## Resources
 
 
@@ -200,7 +213,7 @@ python src/python/demo.py --help
 
 ---
 
-*Last Updated: 2026 Nov 25th*
+*Last Updated: 2026 Dec 22th*
 
 
 

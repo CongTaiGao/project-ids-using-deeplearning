@@ -17,8 +17,6 @@ CONFIGS = {
     "MSLG-CAE": "c2_z",
     "MSLG-CAE + L_con + L_sparse": "c3_z",
 }
-
-
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -47,7 +45,11 @@ def main():
             ablation = {name: {**shared, "z": data[key]} for name, key in CONFIGS.items()}
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
-        plot_ablation_tsne(ablation, output=args.output, show=not args.no_show)
+        plot_ablation_tsne(
+            ablation,
+            output=args.output,
+            show=not args.no_show,
+        )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 

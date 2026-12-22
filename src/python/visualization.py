@@ -1,3 +1,9 @@
+import os
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -5,6 +11,75 @@ import seaborn as sns
 from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
 from sklearn.preprocessing import StandardScaler
+
+
+def _open_figure(path):
+    path = Path(path).resolve()
+    if os.name == "nt":
+        try:
+            os.startfile(str(path))
+            return True
+        except OSError:
+            return False
+
+    if shutil.which("explorer.exe") and shutil.which("wslpath"):
+        try:
+            windows_path = subprocess.check_output(
+                ["wslpath", "-w", str(path)], text=True
+            ).strip()
+            subprocess.Popen(
+                ["explorer.exe", windows_path],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            return True
+        except (OSError, subprocess.CalledProcessError):
+            pass
+
+    if shutil.which("xdg-open"):
+        try:
+            subprocess.Popen(
+                ["xdg-open", str(path)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            return True
+        except OSError:
+            pass
+    return False
+
+
+def _present_figure(
+    figure, output=None, show=True, dpi=200, bbox_inches="tight", prefix="plot_"
+):
+    if output is not None:
+        output = Path(output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        save_options = {"dpi": dpi}
+        if bbox_inches is not None:
+            save_options["bbox_inches"] = bbox_inches
+        figure.savefig(output, **save_options)
+
+    if not show:
+        plt.close(figure)
+        return
+
+    backend = plt.get_backend().lower()
+    if backend in {"agg", "cairo", "pdf", "pgf", "ps", "svg", "template"}:
+        if output is None:
+            with tempfile.NamedTemporaryFile(
+                prefix=prefix, suffix=".png", delete=False
+            ) as temp_file:
+                output = Path(temp_file.name)
+            figure.savefig(output, dpi=dpi, bbox_inches="tight")
+        if not _open_figure(output):
+            print(f"Không mở được trình xem ảnh; biểu đồ đã lưu tại {output}")
+        plt.close(figure)
+        return
+
+    plt.show()
 
 
 def plot_request_lengths(request_lengths, max_len):
@@ -18,7 +93,7 @@ def plot_request_lengths(request_lengths, max_len):
     axis.set_ylabel("Số lượng request")
     axis.legend()
     plt.tight_layout()
-    plt.show()
+    _present_figure(_fig)
 
 
 def plot_character_frequency(top20):
@@ -36,7 +111,7 @@ def plot_character_frequency(top20):
     axis.set_xlabel("Ký tự")
     axis.set_ylabel("Số lần xuất hiện")
     plt.tight_layout()
-    plt.show()
+    _present_figure(_fig)
 
 
 def plot_label_balance(benign_count, attack_count):
@@ -59,7 +134,7 @@ def plot_label_balance(benign_count, attack_count):
             va="bottom",
         )
     plt.tight_layout()
-    plt.show()
+    _present_figure(_fig)
 
 
 def plot_training_history(history, split_no, seed, clip_norm=None, output_dir=None, show=True):
@@ -112,12 +187,12 @@ def plot_training_history(history, split_no, seed, clip_norm=None, output_dir=No
         plt.grid(alpha=0.25)
         plt.legend()
         plt.tight_layout()
-        if output_dir is not None:
-            plt.savefig(output_dir / ("loss.png", "gradient_norm.png", "loss_gradients.png")[index], dpi=200, bbox_inches="tight")
-        if show:
-            plt.show()
-        else:
-            plt.close()
+        output = (
+            output_dir / ("loss.png", "gradient_norm.png", "loss_gradients.png")[index]
+            if output_dir is not None
+            else None
+        )
+        _present_figure(plt.gcf(), output=output, show=show, prefix="loss_")
 
 
 def plot_baseline_metrics(test_stats, model_names, output_dir=None, show=True):
@@ -164,12 +239,12 @@ def plot_baseline_metrics(test_stats, model_names, output_dir=None, show=True):
             columnspacing=1.2,
         )
         figure.tight_layout(rect=(0, 0.12, 1, 1))
-        if output_dir is not None:
-            figure.savefig(output_dir / f"baseline_{pair[0]}_{pair[1]}.png", dpi=200, bbox_inches="tight")
-        if show:
-            plt.show()
-        else:
-            plt.close(figure)
+        output = (
+            output_dir / f"baseline_{pair[0]}_{pair[1]}.png"
+            if output_dir is not None
+            else None
+        )
+        _present_figure(figure, output=output, show=show, prefix="baseline_")
 
     figure, axes = plt.subplots(2, 3, figsize=(16, 9))
     for axis, name in zip(axes.flat, model_names):
@@ -203,15 +278,16 @@ def plot_baseline_metrics(test_stats, model_names, output_dir=None, show=True):
         )
         axis.set(title=name, xlabel="Dự đoán", ylabel="Thực tế")
     plt.tight_layout()
-    if output_dir is not None:
-        figure.savefig(output_dir / "baseline_confusion.png", dpi=200, bbox_inches="tight")
-    if show:
-        plt.show()
-    else:
-        plt.close(figure)
+    output = output_dir / "baseline_confusion.png" if output_dir is not None else None
+    _present_figure(figure, output=output, show=show, prefix="baseline_confusion_")
 
 
 def plot_ablation_tsne(ablation_data, config_names=None, output=None, show=True):
+    from pathlib import Path
+
+    from matplotlib import font_manager
+    from matplotlib.text import Text
+
     if config_names is None:
         config_names = ("MS-CAE", "MSLG-CAE", "MSLG-CAE + L_con + L_sparse")
     if not all(name in ablation_data for name in config_names):
@@ -222,59 +298,87 @@ def plot_ablation_tsne(ablation_data, config_names=None, output=None, show=True)
         return
 
     first = ablation_data[config_names[0]]
-    sample_ids, labels = first["ids"], first["y"]
+    labels = np.asarray(first["y"])
     split_no, seed = first["split"], first["seed"]
-    z_all = np.concatenate([ablation_data[name]["z"] for name in config_names])
-    z_all = StandardScaler().fit_transform(z_all)
-    z_all = PCA(
-        n_components=min(30, z_all.shape[1], len(z_all) - 1),
-        svd_solver="full",
-    ).fit_transform(z_all)
-    xy_all = TSNE(
-        n_components=2,
-        perplexity=min(30, (len(z_all) - 1) / 3),
-        init="pca",
-        learning_rate="auto",
-        max_iter=1000,
-        random_state=first["split_seed"],
-        n_jobs=2,
-    ).fit_transform(z_all)
+    split_seed = first["split_seed"]
+    projected = []
+    for config_name in config_names:
+        z = np.asarray(ablation_data[config_name]["z"])
+        z = StandardScaler().fit_transform(z)
+        z = PCA(
+            n_components=min(30, z.shape[1], len(z) - 1),
+            svd_solver="full",
+        ).fit_transform(z)
+        projected.append(
+            TSNE(
+                n_components=2,
+                perplexity=min(30, (len(z) - 1) / 3),
+                init="pca",
+                learning_rate="auto",
+                max_iter=1000,
+                random_state=split_seed,
+                n_jobs=2,
+            ).fit_transform(z)
+        )
 
-    labels = np.where(labels == 0, "Benign", "Attack")
-    figure, axes = plt.subplots(
-        1, 3, figsize=(18, 6), sharex=True, sharey=True
+    panel_names = (
+        "(a) MS-CAE",
+        "(b) MS-CAE + cổng",
+        "(c) MSLG-CAE + $L_{con}$ + $L_{sparse}$",
     )
-    colors = {"Benign": "#2878B5", "Attack": "#D9534F"}
-    n_samples = len(sample_ids)
-    for index, (axis, config_name) in enumerate(zip(axes, config_names)):
-        xy = xy_all[index * n_samples : (index + 1) * n_samples]
-        for label in ("Benign", "Attack"):
-            mask = labels == label
-            axis.scatter(
-                xy[mask, 0],
-                xy[mask, 1],
-                s=9,
-                alpha=0.55,
-                color=colors[label],
-                label=f"{label} (n={mask.sum()})",
-                rasterized=True,
-            )
-        axis.set_title(config_name)
-        axis.set_xlabel("t-SNE 1")
-        axis.grid(alpha=0.15)
-    axes[0].set_ylabel("t-SNE 2")
-    handles, legend_labels = axes[0].get_legend_handles_labels()
+    font_family = "serif"
+    font_dir = Path.home() / ".local" / "share" / "fonts" / "thesis-times"
+    for font_path in font_dir.glob("*.TTF"):
+        font_manager.fontManager.addfont(str(font_path))
+    try:
+        font_manager.findfont("Times New Roman", fallback_to_default=False)
+        font_family = "Times New Roman"
+    except ValueError:
+        pass
+    figure = plt.figure(figsize=(7.2, 6.7), facecolor="white")
+    grid = figure.add_gridspec(
+        2, 4, left=0.09, right=0.98, bottom=0.09, top=0.88,
+        hspace=0.70, wspace=0.90,
+    )
+    axes = [
+        figure.add_subplot(grid[0, :2]),
+        figure.add_subplot(grid[0, 2:]),
+        figure.add_subplot(grid[1, 1:3]),
+    ]
+    order = np.random.default_rng(split_seed).permutation(len(labels))
+    colors = np.where(labels[order] == 0, "#2378b5", "#d4554d")
+    for axis, title, xy in zip(axes, panel_names, projected):
+        axis.scatter(
+            xy[order, 0], xy[order, 1], c=colors,
+            s=8, alpha=0.65, linewidths=0, rasterized=True,
+        )
+        axis.set(title=title, xlabel="t-SNE 1", ylabel="t-SNE 2")
+        axis.title.set_fontsize(12)
+        axis.xaxis.label.set_fontsize(11)
+        axis.yaxis.label.set_fontsize(11)
+        axis.tick_params(labelsize=10)
+        axis.spines["top"].set_visible(False)
+        axis.spines["right"].set_visible(False)
+        axis.grid(alpha=0.16, linewidth=0.5)
+        axis.set_axisbelow(True)
+        axis.margins(0.06)
+    handles = [
+        plt.Line2D([], [], marker="o", linestyle="", color=color, markersize=5, label=label)
+        for color, label in (
+            ("#2378b5", f"Mẫu thường (n = {(labels == 0).sum()})"),
+            (
+                "#d4554d",
+                f"Mẫu tấn công (n = {(labels == 1).sum():,})".replace(",", "."),
+            ),
+        )
+    ]
     figure.legend(
-        handles, legend_labels, loc="lower center", ncol=2, frameon=False
+        handles=handles, loc="upper center", bbox_to_anchor=(0.53, 0.985),
+        ncol=2, frameon=False, fontsize=12,
     )
-    figure.suptitle(
-        f"Latent mẫu thường/tấn công từ ablation | "
-        f"split {split_no}, seed {seed}"
+    for text in figure.findobj(match=Text):
+        text.set_fontfamily(font_family)
+    _present_figure(
+        figure, output=output, show=show, dpi=330, bbox_inches=None,
+        prefix=f"tsne_split{split_no}_seed{seed}_",
     )
-    figure.tight_layout(rect=(0, 0.10, 1, 0.94))
-    if output is not None:
-        figure.savefig(output, dpi=200, bbox_inches="tight")
-    if show:
-        plt.show()
-    else:
-        plt.close(figure)
