@@ -1,0 +1,206 @@
+{
+ "cau_hinh": [
+  {
+   "nguong": 1.2178897215663198,
+   "lan_chia_1": {
+    "auroc_test": 0.9628518468450896,
+    "ovl_test": 0.1980859979252568,
+    "recall_tai_fpr10": 0.8991395793499044,
+    "fpr_test": 0.10106549670949545,
+    "trung_vi_z_benign": -0.0008942398487940771,
+    "trung_vi_z_attack": 69.2688978176977,
+    "khoang_cach_trung_vi": 4.253223118379325,
+    "attack_p5_tru_nguong": -0.611220781418239,
+    "attack_p10_tru_nguong": -0.00953134512288445,
+    "benign_p95_tru_nguong": 0.7252026634273914
+   },
+   "ba_lan_chia": {
+    "auroc_test": 0.957989167192821,
+    "ovl_test": 0.21095105189754204,
+    "recall_tai_fpr10": 0.8840980720595849,
+    "fpr_test": 0.09970751070719734,
+    "trung_vi_z_benign": 0.0007628164008415282,
+    "trung_vi_z_attack": 75.30624252540613,
+    "khoang_cach_trung_vi": 4.330303669194965,
+    "attack_p5_tru_nguong": -0.7299319735085351,
+    "attack_p10_tru_nguong": -0.18029640488957321,
+    "benign_p95_tru_nguong": 0.7018932624477531
+   },
+   "vuot_nguong": {
+    "sach": 0.15706888435587635,
+    "payload": 0.045219840400563295
+   },
+   "tep": "ab_C1_Baseline"
+  },
+  {
+   "nguong": 1.1586475388202087,
+   "lan_chia_1": {
+    "auroc_test": 0.9641977279644588,
+    "ovl_test": 0.1914028969828453,
+    "recall_tai_fpr10": 0.9097564657341249,
+    "fpr_test": 0.10521780006267628,
+    "trung_vi_z_benign": -0.006818179490964376,
+    "trung_vi_z_attack": 71.856792822773,
+    "khoang_cach_trung_vi": 4.295290778661596,
+    "attack_p5_tru_nguong": -0.5100585848666658,
+    "attack_p10_tru_nguong": 0.1336421683923219,
+    "benign_p95_tru_nguong": 0.9140505852012777
+   },
+   "ba_lan_chia": {
+    "auroc_test": 0.9596561749966269,
+    "ovl_test": 0.20785975060293174,
+    "recall_tai_fpr10": 0.8895775985992382,
+    "fpr_test": 0.10239736759636477,
+    "trung_vi_z_benign": -0.005391176698472115,
+    "trung_vi_z_attack": 83.5735759278553,
+    "khoang_cach_trung_vi": 4.4329470787808996,
+    "attack_p5_tru_nguong": -0.6610630321005216,
+    "attack_p10_tru_nguong": -0.10500000772678986,
+    "benign_p95_tru_nguong": 0.8198704896997743
+   },
+   "vuot_nguong": {
+    "sach": 0.17291699356660914,
+    "payload": 0.037709278673134096
+   },
+   "tep": "ab_C2_Gate"
+  },
+  {
+   "nguong": 1.1772168152117792,
+   "lan_chia_1": {
+    "auroc_test": 0.9792204491004075,
+    "ovl_test": 0.14610481184512486,
+    "recall_tai_fpr10": 0.9564254805273221,
+    "fpr_test": 0.10130053274835475,
+    "trung_vi_z_benign": -0.006883193019654513,
+    "trung_vi_z_attack": 60.381741037518765,
+    "khoang_cach_trung_vi": 4.123972022794421,
+    "attack_p5_tru_nguong": 0.06843252969788627,
+    "attack_p10_tru_nguong": 0.4830124937912159,
+    "benign_p95_tru_nguong": 0.6342037421397435
+   },
+   "ba_lan_chia": {
+    "auroc_test": 0.9786612706976556,
+    "ovl_test": 0.15355318180677976,
+    "recall_tai_fpr10": 0.949246520764906,
+    "fpr_test": 0.10150945367178522,
+    "trung_vi_z_benign": 0.0021439153394814943,
+    "trung_vi_z_attack": 57.63342250877583,
+    "khoang_cach_trung_vi": 4.068439665918733,
+    "attack_p5_tru_nguong": -0.003846579440440608,
+    "attack_p10_tru_nguong": 0.3988466806000293,
+    "benign_p95_tru_nguong": 0.615121449541704
+   },
+   "vuot_nguong": {
+    "sach": 0.1650713949474345,
+    "payload": 0.037709278673134096
+   },
+   "tep": "ab_C3_L_con"
+  }
+ ],
+ "so_sanh": {
+  "ovl_test": {
+   "C2": 0.20785975060293174,
+   "C3": 0.15355318180677976,
+   "chenh": -0.05430656879615201,
+   "so_split_C3_tot_hon": 3,
+   "p_ttest": 0.02690094318336126
+  },
+  "auroc_test": {
+   "C2": 0.9596561749966269,
+   "C3": 0.9786612706976556,
+   "chenh": 0.019005095701028707,
+   "so_split_C3_tot_hon": 3,
+   "p_ttest": 0.05016613885980203
+  },
+  "recall_tai_fpr10": {
+   "C2": 0.8895775985992382,
+   "C3": 0.949246520764906,
+   "chenh": 0.05966892216566788,
+   "so_split_C3_tot_hon": 3,
+   "p_ttest": 0.028923060942247492
+  },
+  "khoang_cach_trung_vi": {
+   "C2": 4.4329470787808996,
+   "C3": 4.068439665918733,
+   "chenh": -0.36450741286216753,
+   "so_split_C3_tot_hon": 0,
+   "p_ttest": 0.08112543035907065
+  },
+  "attack_p5_tru_nguong": {
+   "C2": -0.6610630321005216,
+   "C3": -0.003846579440440608,
+   "chenh": 0.657216452660081,
+   "so_split_C3_tot_hon": 3,
+   "p_ttest": 0.020473147667093634
+  },
+  "attack_p10_tru_nguong": {
+   "C2": -0.10500000772678986,
+   "C3": 0.3988466806000293,
+   "chenh": 0.5038466883268192,
+   "so_split_C3_tot_hon": 3,
+   "p_ttest": 0.04465990098483824
+  },
+  "benign_p95_tru_nguong": {
+   "C2": 0.8198704896997743,
+   "C3": 0.615121449541704,
+   "chenh": -0.20474904015807027,
+   "so_split_C3_tot_hon": 3,
+   "p_ttest": 0.04067605825238472
+  }
+ },
+ "holm_rq1": {
+  "Recall": {
+   "CNN-AE": 0.002581210607795101,
+   "Isolation Forest": 0.78224856465909,
+   "LOF": 0.002581210607795101,
+   "LSTM-AE": 0.3147460501196346,
+   "One-Class SVM": 0.10840647761328825,
+   "Deep SVDD": 0.002581210607795101,
+   "MemAE": 0.3147460501196346,
+   "NeuTraL AD": 0.0006814285632458174
+  },
+  "F1": {
+   "CNN-AE": 0.002479897841469619,
+   "Isolation Forest": 0.8071010812437671,
+   "LOF": 0.002416393610046182,
+   "LSTM-AE": 0.32113108658684614,
+   "One-Class SVM": 0.10653601183515163,
+   "Deep SVDD": 0.002479897841469619,
+   "MemAE": 0.35912525267823936,
+   "NeuTraL AD": 0.0021342567873899785
+  },
+  "AUROC": {
+   "CNN-AE": 0.005309204535985577,
+   "Isolation Forest": 0.4100345888787524,
+   "LOF": 9.672743922355143e-06,
+   "LSTM-AE": 0.008257337979754016,
+   "One-Class SVM": 0.00021745894717906507,
+   "Deep SVDD": 0.00039891234170740734,
+   "MemAE": 0.26669552594444534,
+   "NeuTraL AD": 0.0010280783295341048
+  }
+ },
+ "holm_rq2": {
+  "Recall": {
+   "CNN-AE: thêm Gate và hai mất mát": 0.028527818080413964,
+   "MS-CAE: thêm Gate (H1)": 0.34840377200295014,
+   "Có Gate: thêm L_con và L_sparse (H2)": 0.08630785296059232,
+   "Đầy đủ: thêm trọng số thích nghi": 0.028527818080413964,
+   "Đầy đủ: tinh chỉnh và đổi điểm": 0.15001931819339814
+  },
+  "F1": {
+   "CNN-AE: thêm Gate và hai mất mát": 0.019065351654653284,
+   "MS-CAE: thêm Gate (H1)": 0.39042880288832266,
+   "Có Gate: thêm L_con và L_sparse (H2)": 0.09036168948542223,
+   "Đầy đủ: thêm trọng số thích nghi": 0.02287673434718289,
+   "Đầy đủ: tinh chỉnh và đổi điểm": 0.14533207372115117
+  },
+  "AUROC": {
+   "CNN-AE: thêm Gate và hai mất mát": 0.041137929040158554,
+   "MS-CAE: thêm Gate (H1)": 0.6148074653884386,
+   "Có Gate: thêm L_con và L_sparse (H2)": 0.10638092309249558,
+   "Đầy đủ: thêm trọng số thích nghi": 0.006432865203768752,
+   "Đầy đủ: tinh chỉnh và đổi điểm": 0.10638092309249558
+  }
+ }
+}

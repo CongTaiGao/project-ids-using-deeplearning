@@ -37,6 +37,17 @@ def phan_tich_nhan():
     return json.loads((FILES / "phan_tich_nhan.json").read_text(encoding="utf-8"))
 
 
+@st.cache_data(show_spinner=False)
+def thong_ke_rq():
+    return json.loads((FILES / "thong_ke_rq.json").read_text(encoding="utf-8"))
+
+
+@st.cache_data(show_spinner=False)
+def mat_do():
+    with np.load(FILES / "rq3_mat_do.npz", allow_pickle=False) as f:
+        return dict(f)
+
+
 def nguong(split=1):
     df = bang()
     row = df[(df.Model == MODEL) & (df.Split == split) & (df["Tập"] == "Validation")]
@@ -44,14 +55,53 @@ def nguong(split=1):
 
 
 @st.cache_resource(show_spinner="Đang nạp MSLG-CAE trên CPU…")
-def mo_hinh():
+def nap():
     from python import demo
 
     net, vocab, limit, checkpoint = demo.nap_mo_hinh(demo.CKPT)
     threshold = demo.doc_nguong(demo.KET_QUA, int(checkpoint["split_seed"]))
     if threshold != nguong():
         raise ValueError("Ngưỡng lần chia 1 không khớp với checkpoint mặc định.")
-    return net, vocab, limit, threshold
+    return net, vocab, limit, threshold, checkpoint
+
+
+def mo_hinh():
+    return nap()[:4]
+
+
+def thong_tin():
+    """Thông số thật của checkpoint đang dùng, để hiển thị trên trang tổng quan."""
+    net, vocab, limit, threshold, checkpoint = nap()
+    return {
+        "vocab": len(vocab), "limit": limit, "threshold": threshold,
+        "epoch": int(checkpoint["epoch"]), "seed": int(checkpoint["split_seed"]),
+        "params": sum(p.numel() for p in net.parameters()), "config": checkpoint["config"],
+        "train": len(checkpoint["preprocess"]["ids"][0]),
+        "latent": net.encoder[0].out_channels, "width": net.embedding.embedding_dim,
+        "kernels": net.kernels, "branch": net.branch_channels[0],
+        "fraction": net.score_top_fraction, "temperature": net.score_temperature,
+        "power": net.score_error_power, "length_power": net.score_length_power,
+    }
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def vet(text):
+    """Một lượt suy luận kèm giá trị trung gian. Chuỗi đầu vào phải đã chuẩn hóa."""
+    from ben_trong import theo_doi
+
+    net, vocab, limit, _ = mo_hinh()
+    return theo_doi(net, vocab, limit, text)
+
+
+@st.cache_data(show_spinner=False)
+def mau_theo_nhom():
+    """Mẫu Test lần chia 1: FP và FN lấy đủ, TP và TN là 150 mẫu ngẫu nhiên mỗi nhóm."""
+    df = pd.concat([bang("mau_dung.csv.gz"), bang("mau_test.csv.gz")], ignore_index=True)
+    # Mẫu thường có payload nhưng được đoán đúng nằm ở trang Phân tích lỗi.
+    kind = np.select([(df.y == 1) & (df.prediction == 1), (df.y == 0) & (df.prediction == 1),
+                      (df.y == 1) & (df.prediction == 0)], ["TP", "FP", "FN"], "TN")
+    df["kind"] = np.where((kind == "TN") & (df.index >= len(bang("mau_dung.csv.gz"))), "", kind)
+    return {k: rows.reset_index(drop=True) for k, rows in df.groupby("kind") if k}
 
 
 def thong_ke(y, score, threshold):

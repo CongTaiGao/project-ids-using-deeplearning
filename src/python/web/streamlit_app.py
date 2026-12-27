@@ -5,12 +5,13 @@ import streamlit as st
 from tai_nguyen import WEB
 from giao_dien import svg_image
 
-st.set_page_config(page_title="MSLG-CAE · Phân tích HTTP", layout="wide",
+st.set_page_config(page_title="MSLG-CAE · Phát hiện truy vấn Web bất thường", layout="wide",
                    initial_sidebar_state="collapsed")
 pages = [
-    st.Page("app_pages/phan_tich.py", title="Phân tích HTTP", icon=":material/radar:", default=True),
-    st.Page("app_pages/ket_qua.py", title="Kết quả thực nghiệm", icon=":material/monitoring:",
-            url_path="ket-qua"),
+    st.Page("app_pages/tong_quan.py", title="Tổng quan", icon=":material/account_tree:", default=True),
+    st.Page("app_pages/phan_tich.py", title="Phát hiện", icon=":material/radar:", url_path="phat-hien"),
+    st.Page("app_pages/thuat_toan.py", title="Thuật toán", icon=":material/schema:", url_path="thuat-toan"),
+    st.Page("app_pages/ket_qua.py", title="Kết quả", icon=":material/monitoring:", url_path="ket-qua"),
     st.Page("app_pages/gioi_han.py", title="Phân tích lỗi", icon=":material/manage_search:",
             url_path="phan-tich-loi"),
 ]
@@ -30,4 +31,4 @@ try:
     current.run()
 except FileNotFoundError as exc:
     st.error(f"Thiếu tệp {exc.filename}. Hãy kiểm tra thư mục models/default và dữ liệu của ứng dụng.")
-    st.code("python src/python/web/chuan_bi.py")
+    st.code("python src/python/web/chuan_bi.py\npython src/python/web/chuan_bi_minh_hoa.py")

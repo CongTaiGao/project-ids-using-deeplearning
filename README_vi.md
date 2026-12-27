@@ -210,6 +210,18 @@ Giao diện GUI sử dụng checkpoint và ngưỡng mặc định của MSLG-CA
 
 Trước khi chạy bản demo, hãy cài đặt các thư viện phụ thuộc từ file `requirements.txt` và đảm bảo rằng các tệp cần thiết nêu trên đã có đầy đủ.
 
+Giao diện gồm năm trang:
+
+| Trang | Nội dung |
+| --- | --- |
+| Tổng quan | Sơ đồ hệ thống kèm kích thước tensor, tách riêng suy luận và giai đoạn huấn luyện đã hoàn tất |
+| Phát hiện | Chấm điểm trực tiếp yêu cầu tự nhập, mẫu có sẵn, hoặc mẫu TP, TN, FP, FN thật của tập kiểm thử |
+| Thuật toán | Theo dõi một yêu cầu qua mô hình theo năm bước, dùng giá trị lấy trong lúc suy luận |
+| Kết quả | Kết quả đã lưu theo từng câu hỏi nghiên cứu, đường ROC và PR, mô phỏng ngưỡng, độ trễ |
+| Phân tích lỗi | Mẫu dự đoán sai, giới hạn của nhãn và Recall theo loại tấn công |
+
+Mỗi trang đều ghi rõ nội dung là suy luận trực tiếp, dữ liệu thực nghiệm lưu sẵn hay sơ đồ minh họa. Ứng dụng không huấn luyện lại mô hình và không cần mạng Internet. Để tạo lại dữ liệu của các trang bổ sung từ nhật ký thực nghiệm, chạy `python src/python/web/chuan_bi_minh_hoa.py` (cần bộ dữ liệu SR-BH 2020).
+
 
 ## Tài liệu
 

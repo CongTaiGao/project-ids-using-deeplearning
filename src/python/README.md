@@ -152,3 +152,15 @@ python -m streamlit run src/python/web/streamlit_app.py
 Open [http://127.0.0.1:8501](http://127.0.0.1:8501) in a browser. Press `Ctrl+C` in the terminal to stop the application. If the port is in use, add `--server.port 8502` to the command and open `http://127.0.0.1:8502`.
 
 The GUI uses the default MSLG-CAE checkpoint and threshold in `models/default/`, along with the prepared files in `src/python/web/du_lieu/`. Install the dependencies from `requirements.txt` and ensure these files are available before running the demo.
+
+The GUI has five pages:
+
+| Page | Content |
+| --- | --- |
+| Tổng quan | Pipeline diagram with tensor sizes, separating inference from the completed training stage |
+| Phát hiện | Live scoring of a typed request, a prepared sample, or real TP, TN, FP and FN test samples |
+| Thuật toán | One request followed through the model in five steps, using values captured during inference |
+| Kết quả | Saved results by research question, ROC and PR curves, threshold simulation, latency |
+| Phân tích lỗi | Misclassified samples, label limitations and recall by attack type |
+
+Every page is marked as live inference, saved experimental data, or an illustrative diagram. The application never trains the model and does not need an internet connection. To rebuild the prepared files for the added pages from the saved experiment logs, run `python src/python/web/chuan_bi_minh_hoa.py` (requires the SR-BH 2020 dataset).

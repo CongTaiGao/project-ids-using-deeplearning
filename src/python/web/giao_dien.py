@@ -1,4 +1,4 @@
-"""Thành phần trình bày chung cho ba trang."""
+"""Thành phần trình bày chung cho các trang."""
 
 from base64 import b64encode
 from html import escape
@@ -7,6 +7,14 @@ import numpy as np
 import streamlit as st
 
 from tai_nguyen import diem_tho, mo_hinh
+
+# Nhãn thật: xanh dương là mẫu thường, đỏ hồng là mẫu tấn công. Vàng nâu dành cho mẫu thường có payload.
+NORMAL, ATTACK, MARKED = "#3f8ff0", "#e0596f", "#c98a2b"
+SOURCES = {
+    "live": "Suy luận trực tiếp",
+    "saved": "Dữ liệu thực nghiệm lưu sẵn",
+    "diagram": "Sơ đồ minh họa",
+}
 
 PATHS = {
     "score": "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 12l5-5M7 15l-1 1m12 0-1-1M12 5v1M6 9l1 1",
@@ -40,8 +48,38 @@ def count(x):
     return f"{x:,}".replace(",", ".")
 
 
+def source(kind, note=""):
+    """Nhãn cho biết nội dung đến từ suy luận trực tiếp, kết quả đã lưu hay chỉ là sơ đồ."""
+    return f'<span class="source {kind}">{SOURCES[kind]}{" · " + note if note else ""}</span>'
+
+
 def title(name, context):
     st.html(f'<div class="title-row"><h1>{name}</h1><div class="context">{context}</div></div>')
+
+
+def heading(name, kind, note=""):
+    st.html(f'<div class="section"><h2>{name}</h2>{source(kind, note)}</div>')
+
+
+def visible(char):
+    return "␣" if char == " " else char
+
+
+def layout(fig, height, xlabel="", ylabel="", **margin):
+    """Kiểu chung cho biểu đồ Plotly trên nền tối."""
+    axes = dict(automargin=True, gridcolor="#22314a", zeroline=False, title_font_size=14, tickfont_size=13)
+    fig.update_layout(
+        height=height, margin=dict(l=10, r=10, t=10, b=10) | margin, paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)", font=dict(color="#c3d1e6", size=14), separators=",.",
+        hoverlabel=dict(font_size=14), bargap=.25,
+    )
+    fig.update_xaxes(title_text=xlabel, **axes)
+    fig.update_yaxes(title_text=ylabel, title_standoff=10, **axes)
+    return fig
+
+
+def plot(fig, key):
+    st.plotly_chart(fig, theme=None, config={"displayModeBar": False}, key=key)
 
 
 def card(title, value, symbol, tone=""):
@@ -81,7 +119,7 @@ def distribution(score, threshold, split=1, marker="Điểm"):
     for level in (0, .5, 1):
         top = 110 - level * 100
         svg.append(f'<path d="M0 {top}H1100" stroke="#29384f" stroke-dasharray="4 5"/>')
-    for hist, color, gid in zip(curves, ("#479aff", "#b492ff"), ("normal", "attack")):
+    for hist, color, gid in zip(curves, (NORMAL, ATTACK), ("normal", "attack")):
         steps = " ".join(f"V{110 - v / ymax * 100:.2f}H{(i+1) * 1100 / len(hist):.2f}"
                          for i, v in enumerate(hist))
         path = "M0 110" + steps + "V110"
@@ -113,7 +151,7 @@ def distribution(score, threshold, split=1, marker="Điểm"):
     )
     st.html(f"""
     <section class="panel distribution">
-      <div class="bar"><strong>{icon('graph')}Phân bố điểm bất thường</strong>
+      <div class="bar"><strong>{icon('graph')}Vị trí của điểm so với ngưỡng</strong>
         <div class="legend"><span class="normal">Mẫu thường</span>
         <span class="attack">Mẫu tấn công</span></div>
       </div>
@@ -123,7 +161,7 @@ def distribution(score, threshold, split=1, marker="Điểm"):
         {needles}<div class="ticks">{labels}</div>
       </div>
       <div class="foot"><span>Test · Lần chia {split} · {count(len(s))} mẫu</span>
-      <span>Điểm theo thang logarit · raw_scores_split{split}_MSLG-CAE.npz</span></div>
+      <span>Thang logarit. Điểm là mức lỗi tái tạo, không phải xác suất tấn công.</span></div>
     </section>""")
 
 
@@ -142,25 +180,31 @@ def heatmap(text, errors, source_label=None):
         <span class="mid">0,5 ≤ CE &lt; 2</span><span class="high">CE ≥ 2</span></div>
       </div>
       <div class="letters">{''.join(letters)}</div>
-      <div class="foot">{ref}<span>Lỗi cao chỉ cho biết vị trí khó tái tạo.</span></div>
+      <div class="foot">{ref}<span>Lỗi cao chỉ cho biết ký tự khó tái tạo, không xác định vị trí tấn công.</span></div>
     </section>""")
 
 
-def analyse(request, label=None, *, saved_score=None):
+def analyse(request, label=None, *, saved_score=None, normalized=False, stored=None):
+    """Chấm một yêu cầu và trình bày kết quả. Trả về (điểm, ngưỡng).
+
+    saved_score: điểm Test đã lưu, chỉ vẽ lỗi theo ký tự (trang Phân tích lỗi).
+    stored: điểm Test đã lưu dùng để đối chiếu, vẫn trình bày đầy đủ kết quả suy luận.
+    """
     from python import demo
 
     model, vocab, length, threshold = mo_hinh()
-    text = demo.chuan_hoa(request) if saved_score is None else request
+    text = request if normalized or saved_score is not None else demo.chuan_hoa(request)
     score, errors = demo.cham(model, vocab, length, text)
     if saved_score is None:
         overview(score, threshold)
         distribution(score, threshold)
-    else:
+    saved = stored if saved_score is None else saved_score
+    if saved is not None:
         # Các phép tính theo lô trên GPU và từng mẫu trên CPU có thể lệch ở chữ số cuối.
-        if (saved_score >= threshold) != (score >= threshold) or not np.isclose(
-                saved_score, score, rtol=.001, atol=1e-5):
-            st.warning(f"Điểm CPU {num(score, 6)} khác điểm Test đã lưu {num(saved_score, 6)}. "
-                       "Bảng dùng điểm Test gốc.")
+        if (saved >= threshold) != (score >= threshold) or not np.isclose(
+                saved, score, rtol=.001 if stored is None else .005, atol=1e-5):
+            st.warning(f"Điểm CPU {num(score, 6)} khác điểm Test đã lưu {num(saved, 6)}. "
+                       + ("Bảng dùng điểm Test gốc." if saved_score is not None else ""))
     heatmap(text, errors, label)
     if len(text) > length:
         st.caption(f"Chỉ {length} ký tự đầu trong {count(len(text))} ký tự được chấm điểm.")
@@ -171,3 +215,4 @@ def analyse(request, label=None, *, saved_score=None):
         st.text(f"Độ dài {len(text)}  ·  Đã đọc {len(errors)}/{length}  ·  "
                 f"Đệm <PAD> {length-len(errors)}  ·  Cắt {len(text)-len(errors)}")
         st.text("Ký tự chuyển thành <UNK>  " + (", ".join(unknown) or "Không có"))
+    return score, threshold

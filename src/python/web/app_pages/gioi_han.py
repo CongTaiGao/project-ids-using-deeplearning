@@ -3,10 +3,10 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
-from giao_dien import analyse, count, num, title
+from giao_dien import analyse, count, num, source, title
 from tai_nguyen import bang, nguong, phan_tich_nhan
 
-title("Phân tích lỗi", "MSLG-CAE &nbsp; / &nbsp; SR-BH 2020 &nbsp; / &nbsp; Test")
+title("Phân tích lỗi", source("saved", "Test SR-BH 2020"))
 report = phan_tich_nhan()
 data = bang("mau_test.csv.gz")
 threshold = nguong()
