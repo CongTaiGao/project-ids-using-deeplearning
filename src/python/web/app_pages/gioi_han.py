@@ -98,7 +98,8 @@ def by_attack():
                "Một mẫu có thể mang nhiều nhãn. Mô hình chỉ dự đoán bình thường hoặc bất thường.")
 
 
-tabs = st.tabs(["Tra cứu mẫu", "Giới hạn nhãn", "Recall theo loại tấn công"],
+sections = ["Tra cứu mẫu", "Giới hạn nhãn", "Recall theo loại tấn công"]
+tabs = st.tabs(sections, default=sections[2] if st.query_params.get("muc") == "recall" else None,
                on_change="rerun", key="error_panels")
 for tab, show in zip(tabs, (selected_table, dataset_labels, by_attack)):
     if tab.open:

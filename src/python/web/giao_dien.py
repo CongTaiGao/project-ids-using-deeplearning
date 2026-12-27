@@ -99,7 +99,7 @@ def overview(score, threshold):
     st.html('<div class="stats">' + "".join(tiles) + "</div>")
 
 
-def distribution(score, threshold, split=1, marker="Điểm"):
+def distribution(score, threshold, split=1, marker="Điểm", *, compact=False):
     """Tần suất theo nhóm trên các khoảng đều nhau của log10(điểm)."""
     raw = diem_tho(split)
     s, y = raw["s_test"], raw["y_test"]
@@ -149,9 +149,14 @@ def distribution(score, threshold, split=1, marker="Điểm"):
         'viewBox="0 0 1100 110">' + "".join(svg) + "</svg>",
         "histogram", "Tỷ lệ mẫu theo nhóm trên thang điểm logarit",
     )
+    title = (f'<span class="context">Test · Lần chia {split} · Thang log</span>' if compact
+             else f"<strong>{icon('graph')}Vị trí của điểm so với ngưỡng</strong>")
+    footer = "" if compact else f"""
+      <div class="foot"><span>Test · Lần chia {split} · {count(len(s))} mẫu</span>
+      <span>Thang logarit. Điểm là mức lỗi tái tạo, không phải xác suất tấn công.</span></div>"""
     st.html(f"""
-    <section class="panel distribution">
-      <div class="bar"><strong>{icon('graph')}Vị trí của điểm so với ngưỡng</strong>
+    <section class="{'compact' if compact else 'panel'} distribution">
+      <div class="bar">{title}
         <div class="legend"><span class="normal">Mẫu thường</span>
         <span class="attack">Mẫu tấn công</span></div>
       </div>
@@ -160,8 +165,7 @@ def distribution(score, threshold, split=1, marker="Điểm"):
         {chart}
         {needles}<div class="ticks">{labels}</div>
       </div>
-      <div class="foot"><span>Test · Lần chia {split} · {count(len(s))} mẫu</span>
-      <span>Thang logarit. Điểm là mức lỗi tái tạo, không phải xác suất tấn công.</span></div>
+      {footer}
     </section>""")
 
 

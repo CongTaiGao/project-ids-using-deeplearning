@@ -5,7 +5,8 @@ import pandas as pd
 import streamlit as st
 
 from giao_dien import ATTACK, MARKED, NORMAL, count, distribution, icon, layout, num, plot, source, title
-from tai_nguyen import METRICS, MODEL, bang, diem_tho, mat_do, nguong, thong_ke, thong_ke_rq, toa_do_tsne
+from tai_nguyen import (METRICS, MODEL, bang, diem_tho, ket_qua_test, mat_do, nguong,
+                       thong_ke, thong_ke_rq, toa_do_tsne)
 
 NAMES = {  # tên cấu hình trong tệp kết quả → tên trong Bảng 4.7 và Bảng 4.8
     "CNN-AE": "CNN-AE",
@@ -280,12 +281,11 @@ def latency():
 
 
 title("Kết quả thực nghiệm", source("saved", "số liệu của báo cáo"))
-base = bang()
-scores = base[(base.Model == MODEL) & (base["Tập"] == "Test")][METRICS].mean()
+scores, splits = ket_qua_test()
 with st.container(key="kpis"):
     for col, metric in zip(st.columns(len(METRICS)), METRICS):
         col.metric(metric, num(scores[metric]), border=True)
-st.caption("MSLG-CAE trên tập kiểm thử SR-BH 2020, trung bình 5 lần chia.")
+st.caption(f"MSLG-CAE trên tập kiểm thử SR-BH 2020, trung bình {splits} lần chia.")
 tabs = st.tabs(["RQ1 · Đối sánh", "RQ2 · Cắt bỏ", "RQ3 · Phân bố điểm và t-SNE", "ROC và PR", "Mô phỏng ngưỡng",
                 "Độ trễ và VRAM"],
                on_change="rerun", key="panels")

@@ -163,6 +163,68 @@ table.result tbody tr:hover td {background:#203454}
 .section {display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
 .section h2 {font-size:20px;line-height:1.35;font-weight:660;margin:0;padding:0;letter-spacing:-.2px}
 .section .context {font-size:15px}
+.st-key-overview-intro .context {font-size:15px;margin-top:6px}
+.st-key-overview-intro a {background:#2869ed;color:white!important;border:1px solid #4488ff;border-radius:9px;padding:10px 18px!important;text-decoration:none!important}
+.st-key-overview-intro a:hover {background:#397bff}
+.st-key-overview-intro a p {font-size:15px;font-weight:620}
+.st-key-overview-results,.st-key-overview-demo,.st-key-overview-recall {
+ background:var(--surface);border:1px solid var(--edge);border-radius:15px;padding:17px 21px
+}
+.st-key-overview-results {background:linear-gradient(110deg,#13294b,#101c2f 55%);gap:24px!important}
+.st-key-overview-results a,.st-key-overview-panels a {
+ text-decoration:none!important;color:#8fbeff!important;padding:3px 0!important;min-height:0!important
+}
+.st-key-overview-results a:hover,.st-key-overview-panels a:hover {color:#cce3ff!important;background:transparent}
+.st-key-overview-panels a :is(p,[data-testid="stIconMaterial"]) {color:#8fbeff}
+.st-key-overview-panels a:hover p {text-decoration:underline}
+.st-key-overview-results a p,.st-key-overview-panels a p {font-weight:600;font-size:14px}
+.st-key-overview-results a p {font-size:16px}
+.overview-metrics {display:grid;grid-template-columns:repeat(6,1fr);font-variant-numeric:tabular-nums}
+.overview-metrics > div {border-left:1px solid #2b405d;padding-left:clamp(12px,2.3vw,34px);color:#b2c2da;font-size:14px}
+.overview-metrics b {display:block;color:var(--ink);font-size:clamp(21px,2vw,28px);font-weight:650;line-height:1.3;letter-spacing:-.5px}
+.overview-metrics .primary,.overview-metrics .primary b {color:#84bcff}
+.st-key-overview-demo {gap:11px!important;justify-content:space-between!important}
+.st-key-overview-demo button p {font-size:13px}
+.st-key-overview-demo .compare code {font-size:14px}
+.st-key-overview-demo .case {gap:12px}
+.st-key-overview-demo .missed {border-radius:8px;padding:5px 12px;font-weight:620;background:#392c1e;color:#ffca76}
+.compact.distribution .plot {height:104px;margin:30px 12px 24px 36px}
+.compact.distribution .bar {gap:6px}
+.compact.distribution .legend {gap:12px}
+.compact.distribution :is(.context,.legend,.needle b) {font-size:12px}
+.compact.distribution :is(.axis,.ticks) {font-size:11px}
+.st-key-overview-recall {justify-content:space-between!important}
+.st-key-overview-recall .context {margin:7px 0 17px}
+.recall-bars {display:grid;gap:16px;font-size:14px}
+.recall-row {display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px}
+.recall-row b {font-weight:600;font-variant-numeric:tabular-nums;color:#b0d3ff}
+.recall-row > div {grid-column:1/-1;position:relative;height:7px;background:#23344d;border-radius:5px}
+.recall-row i {display:block;height:100%;background:linear-gradient(90deg,#326cda,#66b2ff);border-radius:inherit}
+.recall-row > div::after,.recall-key::before {content:"";width:2px;height:13px;background:#ffbd66;border-radius:2px}
+.recall-row > div::after {position:absolute;top:-3px;left:var(--overall)}
+.recall-key {display:flex;align-items:center;gap:8px;font-size:13px;color:#c3d1e6}
+@media(max-width:1100px) {
+ .st-key-overview-intro .context {max-width:64vw}
+ .st-key-overview-results,.st-key-overview-demo,.st-key-overview-recall {padding:14px}
+ .st-key-overview-results {gap:14px!important}
+ .recall-bars {gap:14px}
+}
+@media(max-width:900px) {
+ .overview-metrics {grid-template-columns:repeat(3,1fr);row-gap:10px}
+ .st-key-overview-panels [data-testid="stColumn"] {width:100%!important;flex-basis:100%!important}
+ .st-key-overview-intro .context {max-width:none}
+}
+@media(max-width:640px) {
+ .st-key-overview-intro .context {font-size:14px}
+ .st-key-overview-results > div {flex-basis:100%!important}
+ .overview-metrics > div:nth-child(3n+1) {border:0;padding:0}
+ .overview-metrics > div {font-size:13px}
+ .st-key-overview-demo .compare code {font-size:13px}
+ .st-key-overview-demo button p {font-size:12px}
+ .st-key-overview-demo .bar strong {font-size:15px}
+ .st-key-overview-panels a p,.st-key-overview-demo .case,.recall-key {font-size:12px}
+ .st-key-overview-panels [data-testid="stHorizontalBlock"] {gap:8px}
+}
 .explain {font-size:16px;line-height:1.55;color:#c3d1e6;margin:0}
 .flow {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
 .lane {position:relative;background:var(--surface);border:1px solid var(--edge);border-top:3px solid var(--tone);border-radius:12px;padding:12px 16px 14px}

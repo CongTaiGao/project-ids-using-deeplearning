@@ -7,11 +7,9 @@ import streamlit as st
 from giao_dien import (MARKED, NORMAL, distribution, heading, layout, num, plot, source, title,
                        visible)
 from python import demo
-from tai_nguyen import mo_hinh, thong_tin, vet
+from tai_nguyen import SAMPLES, mo_hinh, thong_tin, vet
 
 STAGES = ["1 · Mã hóa ký tự", "2 · CNN đa tỉ lệ", "3 · Biểu diễn ẩn và cổng", "4 · Tái tạo và lỗi", "5 · Điểm và kết luận"]
-SAMPLES = ["Mẫu thường", "Mẫu thường dài", "SQL Injection", "OS Command Injection",
-           "HTTP Response Splitting", "SQLi bị bỏ sót", "Thường có payload"]
 CURRENT = "Yêu cầu ở trang Phát hiện"
 BLUES = [[0, "#0d182a"], [.25, "#17406f"], [.6, "#2f7fd6"], [1, "#cfe5ff"]]
 DIVERGING = [[0, "#e0596f"], [.5, "#1a2536"], [1, "#3f8ff0"]]
@@ -175,11 +173,12 @@ names = {i: {"<PAD>": "∅", "<UNK>": "�"}.get(c, c) for c, i in vocab.items()
 title("Minh họa thuật toán", source("live", "giá trị lấy từ mô hình"))
 options = ([CURRENT] if state.get("algo_text") else []) + SAMPLES
 if state.get("algo_name") not in options:
-    state.algo_name = CURRENT if CURRENT in options else "SQL Injection"
+    sample = st.query_params.get("mau")
+    state.algo_name = sample if sample in SAMPLES else (CURRENT if CURRENT in options else "SQL Injection")
 if state.get("stage") not in STAGES:
     # Mở thẳng một bước bằng địa chỉ /thuat-toan?buoc=4.
-    start = st.query_params.get("buoc", "1")
-    state.stage = state.get("stage_kept", STAGES[int(start) - 1 if start in list("12345") else 0])
+    start = st.query_params.get("buoc")
+    state.stage = STAGES[int(start) - 1] if start in list("12345") else state.get("stage_kept", STAGES[0])
 with st.container(border=True, key="entry"):
     st.pills("Yêu cầu", options, required=True, key="algo_name", label_visibility="collapsed")
     if state.algo_name == CURRENT:

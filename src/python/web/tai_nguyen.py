@@ -18,12 +18,21 @@ FILES = WEB / "du_lieu"
 BASELINE = ROOT / "models/default/five_seed_results.csv"
 METRICS = ["Precision", "Recall", "F1", "AUROC", "AUPRC", "FPR"]
 MODEL = "MSLG-CAE"
+SAMPLES = ["Mẫu thường", "Mẫu thường dài", "SQL Injection", "OS Command Injection",
+           "HTTP Response Splitting", "SQLi bị bỏ sót", "Thường có payload"]
 
 
 @st.cache_data(show_spinner=False)
 def bang(name="five_seed_results.csv"):
     path = BASELINE if name == BASELINE.name else FILES / name
     return pd.read_csv(path, float_precision="round_trip")
+
+
+def ket_qua_test():
+    """Chỉ số Test trung bình của mô hình chính và số lần chia."""
+    df = bang()
+    test = df[(df.Model == MODEL) & (df["Tập"] == "Test")]
+    return test[METRICS].mean(), test.Split.nunique()
 
 
 @st.cache_data(show_spinner=False)

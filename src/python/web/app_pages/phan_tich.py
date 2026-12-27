@@ -4,12 +4,9 @@ import streamlit as st
 
 from giao_dien import analyse, count, num, source, title
 from python import demo
-from tai_nguyen import diem_tho, mau_theo_nhom, nguong, thong_ke
+from tai_nguyen import SAMPLES, diem_tho, mau_theo_nhom, nguong, thong_ke
 
-EXAMPLES = [
-    "Mẫu thường", "Mẫu thường dài", "SQL Injection", "OS Command Injection",
-    "HTTP Response Splitting", "SQLi bị bỏ sót", "Thường có payload", "Tự nhập",
-]
+EXAMPLES = SAMPLES + ["Tự nhập"]
 MODES = ["Mẫu trình bày và tự nhập", "Tập kiểm thử: TP, TN, FP, FN"]
 KINDS = {"TP": "Phát hiện đúng", "TN": "Đúng mẫu thường", "FP": "Báo nhầm", "FN": "Bỏ sót"}
 state = st.session_state
