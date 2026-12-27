@@ -48,6 +48,32 @@ def mat_do():
         return dict(f)
 
 
+@st.cache_data(show_spinner=False)
+def toa_do_tsne():
+    """Dùng tọa độ đã xuất, hoặc chiếu lại một lần từ các vector của báo cáo."""
+    path = FILES / "rq3_tsne.npz"
+    if path.is_file():
+        with np.load(path, allow_pickle=False) as f:
+            data = dict(f)
+    else:
+        from python.plot_tsne import load_latents, project_latents
+
+        latent = ROOT / "docs/report/figures/tsne_latent_split1_seed986923.npz"
+        with st.spinner("Đang chiếu t-SNE cho ba cấu hình…"):
+            data = project_latents(*load_latents(latent))
+
+    ids, y, xy = data["ids"], data["y"], data["xy"]
+    # ids là vị trí trong tập Test, không phải số dòng của CSV gốc.
+    test = diem_tho(1)["y_test"]
+    if (int(data["split"]) != 1 or int(data["split_seed"]) != 986923
+            or ids.ndim != 1 or not np.issubdtype(ids.dtype, np.integer)
+            or len(ids) == 0 or ids.min() < 0 or ids.max() >= len(test)
+            or not np.array_equal(test[ids], y)
+            or xy.shape != (3, len(ids), 2) or not np.isfinite(xy).all()):
+        raise ValueError("Dữ liệu t-SNE không khớp với tập Test lần chia 1.")
+    return ids, y, xy
+
+
 def nguong(split=1):
     df = bang()
     row = df[(df.Model == MODEL) & (df.Split == split) & (df["Tập"] == "Validation")]

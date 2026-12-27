@@ -282,6 +282,24 @@ def plot_baseline_metrics(test_stats, model_names, output_dir=None, show=True):
     _present_figure(figure, output=output, show=show, prefix="baseline_confusion_")
 
 
+def project_tsne(z, split_seed):
+    """Chiếu riêng đặc trưng của một cấu hình cho cả báo cáo và Streamlit."""
+    z = StandardScaler().fit_transform(np.asarray(z))
+    z = PCA(
+        n_components=min(30, z.shape[1], len(z) - 1),
+        svd_solver="full",
+    ).fit_transform(z)
+    return TSNE(
+        n_components=2,
+        perplexity=min(30, (len(z) - 1) / 3),
+        init="pca",
+        learning_rate="auto",
+        max_iter=1000,
+        random_state=split_seed,
+        n_jobs=2,
+    ).fit_transform(z)
+
+
 def plot_ablation_tsne(ablation_data, config_names=None, output=None, show=True):
     from pathlib import Path
 
@@ -301,25 +319,7 @@ def plot_ablation_tsne(ablation_data, config_names=None, output=None, show=True)
     labels = np.asarray(first["y"])
     split_no, seed = first["split"], first["seed"]
     split_seed = first["split_seed"]
-    projected = []
-    for config_name in config_names:
-        z = np.asarray(ablation_data[config_name]["z"])
-        z = StandardScaler().fit_transform(z)
-        z = PCA(
-            n_components=min(30, z.shape[1], len(z) - 1),
-            svd_solver="full",
-        ).fit_transform(z)
-        projected.append(
-            TSNE(
-                n_components=2,
-                perplexity=min(30, (len(z) - 1) / 3),
-                init="pca",
-                learning_rate="auto",
-                max_iter=1000,
-                random_state=split_seed,
-                n_jobs=2,
-            ).fit_transform(z)
-        )
+    projected = [project_tsne(ablation_data[name]["z"], split_seed) for name in config_names]
 
     panel_names = (
         "(a) MS-CAE",

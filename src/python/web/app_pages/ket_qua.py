@@ -1,10 +1,11 @@
 from html import escape
+from zipfile import BadZipFile
 
 import pandas as pd
 import streamlit as st
 
 from giao_dien import ATTACK, MARKED, NORMAL, count, distribution, icon, layout, num, plot, source, title
-from tai_nguyen import METRICS, MODEL, ROOT, bang, diem_tho, mat_do, nguong, thong_ke, thong_ke_rq
+from tai_nguyen import METRICS, MODEL, bang, diem_tho, mat_do, nguong, thong_ke, thong_ke_rq, toa_do_tsne
 
 NAMES = {  # tên cấu hình trong tệp kết quả → tên trong Bảng 4.7 và Bảng 4.8
     "CNN-AE": "CNN-AE",
@@ -16,6 +17,7 @@ NAMES = {  # tên cấu hình trong tệp kết quả → tên trong Bảng 4.7 
     "MSLG-CAE + fine-tune": "MSLG-CAE + tinh chỉnh",
 }
 COLORS = ["#63aeff", "#ffbb62", "#b390ff", "#41d7bc", "#fa7793", "#cddf75"]
+RQ3_NAMES = ["MS-CAE", "MS-CAE + cổng", "MSLG-CAE + L_con + L_sparse"]
 
 
 def select_split(key):
@@ -109,7 +111,7 @@ def score_density():
     import plotly.graph_objects as go
 
     info, data = thong_ke_rq(), mat_do()
-    names = ["MS-CAE", "MS-CAE + cổng", "MSLG-CAE + L_con + L_sparse"]
+    names = RQ3_NAMES
     st.html('<div class="section"><h2>Phân bố điểm bất thường</h2>' + source("saved", "đồ thị: lần chia 1") + "</div>")
     split_normal = st.toggle("Tách mẫu thường theo việc có chuỗi tấn công hay không")
     ymax = max(float(v.max()) for k, v in data.items() if not k.endswith("luoi")) * 1.05
@@ -150,15 +152,33 @@ def score_density():
 
 
 def tsne():
-    names = ["MS-CAE", "MS-CAE + cổng", "MSLG-CAE + L_con + L_sparse"]
+    import plotly.graph_objects as go
+
+    try:
+        ids, y, xy = toa_do_tsne()
+    except (OSError, BadZipFile, KeyError, ValueError):
+        st.warning("Không thể hiển thị t-SNE vì thiếu dữ liệu hoặc dữ liệu không khớp với tập Test lần chia 1.")
+        return
     st.html('<div class="section"><h2>Biểu diễn ẩn chiếu bằng t-SNE</h2>'
-            + source("saved", "lần chia 1, 2.000 mẫu Test") + "</div>")
-    for i, (col, name) in enumerate(zip(st.columns(3), names), 1):
-        with col:
+            + source("saved", f"lần chia 1, {count(len(y))} mẫu Test") + "</div>")
+    for i, (col, name, points) in enumerate(zip(st.columns(3), RQ3_NAMES, xy), 1):
+        fig = go.Figure()
+        for group, label, color in ((1, "Tấn công", ATTACK), (0, "Thường", NORMAL)):
+            mask = y == group
+            fig.add_scatter(
+                x=points[mask, 0], y=points[mask, 1], customdata=ids[mask],
+                mode="markers", marker=dict(size=5, opacity=.65, color=color, line_width=0),
+                name=f"{label} · {count(mask.sum())}", legendrank=group,
+                hovertemplate=label + " · Chỉ số Test %{customdata}<br>"
+                              "t-SNE 1: %{x:.2f}<br>t-SNE 2: %{y:.2f}<extra></extra>",
+            )
+        layout(fig, 350, "t-SNE 1", "t-SNE 2")
+        fig.update_layout(legend=dict(orientation="h", y=-.24, x=0, font_size=13))
+        with col.container(border=True):
             st.markdown(f"**{name}**")
-            st.image(str(ROOT / f"docs/report/figures/hinh_4_{11 + i}_tsne_{i}.png"), width="stretch")
-    st.caption("Hình 4.12–4.14 của báo cáo. Mỗi cấu hình được chiếu riêng nên không so tọa độ hay khoảng cách giữa các "
-               "hình. Hai lớp còn xen lẫn ở cả ba cấu hình.")
+            plot(fig, f"tsne_{i}")
+    st.caption("Ba biểu đồ dùng cùng các mẫu Test. Mỗi cấu hình được chiếu riêng nên chỉ so sánh khoảng cách "
+               "trong từng biểu đồ. Nhấn vào chú giải để ẩn hoặc hiện từng nhóm mẫu.")
 
 
 def rq3():
