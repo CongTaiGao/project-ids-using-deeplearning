@@ -114,7 +114,7 @@ Recreate the baseline metric bar charts and confusion-matrix plots from `five_se
 python src/python/view_results.py --results-dir docs/results/RUN_FOLDER --view plots
 ```
 
-The plots are displayed on screen with `plt.show()` and are not saved as PNG files. This saved-results command does not retrain models. During a complete run, `main.py` also displays preprocessing, training-history, and ablation latent-space plots. The t-SNE latent vectors are currently kept in memory rather than saved to a result file, so the t-SNE plot cannot be recreated from the CSV files alone.
+The plots are displayed on screen with `plt.show()` and are not saved as PNG files. This saved-results command does not retrain models. During a complete run, `main.py` also displays preprocessing, training-history, and ablation latent-space plots. Saved t-SNE latent vectors are available in `docs/report/figures/tsne_latent_split1_seed986923.npz` for `plot_tsne.py`. Streamlit uses precomputed coordinates from `src/python/web/du_lieu/rq3_tsne.npz`.
 
 ## 5. Run CLI demo
 

@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 from urllib.parse import unquote_plus
 
@@ -20,13 +21,34 @@ WEB = Path(__file__).resolve().parent
 ROOT = Path(os.environ.get("IDS_ROOT") or WEB.parents[2]).resolve()
 sys.path.insert(0, str(WEB.parents[1]))
 from python import data, demo
-from pythonsv2w12.sv2_phan_tich_fp_fn import PAYLOAD
+from python.week11.kde_anomaly_score import PAYLOAD
 
 OUTPUT = WEB / "du_lieu"
-RESULTS = ROOT / "docs/results"
-RUN = RESULTS / "SHARED_SPLITS_20261108_225132_749707"
-ABLATION = RESULTS / "SHARED_SPLITS_20261108_174729_560657/ablation_results.csv"
-SUMMARY = ROOT / "src/pythonsv2w12/ket_qua/phan_tich_fp_fn_results_w11_GK_02.json"
+RUN = ROOT / "docs/logs/week11/results/sv1_results/results_w11_GK_02"
+ABLATION = ROOT / "docs/logs/week11/results/sv1_results/results_w11_GK_01/ablation_results.csv"
+LATENCY = ROOT / "docs/logs/week16/results/latency_vram_summary.csv"
+# These saved results contain the full label analysis and original timing values.
+SUMMARY = OUTPUT / "phan_tich_nhan.json"
+SAVED_ABLATION = OUTPUT / "ablation_results.csv"
+
+
+def processed_dir():
+    for path in (ROOT / "datasets/processed/mslg_cae", ROOT / "datasets/processed"):
+        if (path / "char_to_index.json").is_file() and (path / "char_level_dataset.npz").is_file():
+            return path
+    raise FileNotFoundError("Thiếu char_to_index.json và char_level_dataset.npz trong datasets/processed/mslg_cae hoặc datasets/processed.")
+
+
+def compare_results(current, reference, keys, ignored):
+    """Compare experiment results without replacing separately recorded timings."""
+    cols = [c for c in reference.columns if c not in ignored]
+    check(set(cols).issubset(current.columns), "Bảng kết quả thiếu cột cần đối chiếu")
+    a = current.sort_values(keys).reset_index(drop=True)[cols]
+    b = reference.sort_values(keys).reset_index(drop=True)[cols]
+    try:
+        pd.testing.assert_frame_equal(a, b, check_dtype=False, check_exact=False, rtol=1e-9, atol=1e-12)
+    except AssertionError as exc:
+        raise ValueError("Kết quả đã lưu không khớp với lượt chạy trong docs/logs") from exc
 
 
 def check(ok, message):
@@ -68,7 +90,7 @@ def export_scores(baseline):
 
 def export_cases(baseline):
     # Dùng đúng chuỗi đã giải mã ở bước rà nhãn của tuần 12 để đối chiếu payload.
-    processed = ROOT / "datasets/processed"
+    processed = processed_dir()
     vocab = json.loads((processed / "char_to_index.json").read_text(encoding="utf-8"))
     with np.load(processed / "char_level_dataset.npz") as dataset:
         encoded = dataset["X"]
@@ -113,29 +135,41 @@ def export_cases(baseline):
                      baseline.query('Model == "MSLG-CAE" and Tập == "Test"').AUROC.mean()),
           "Sai kết quả phân tích nhãn")
     frame.to_csv(OUTPUT / "mau_test.csv.gz", index=False, compression={"method": "gzip", "mtime": 0})
-    fields = ["toan_bo_du_lieu", "auroc_mslg", "recall_theo_loai", "nguon_diem_tho"]
-    (OUTPUT / "phan_tich_nhan.json").write_text(
-        json.dumps({k: report[k] for k in fields}, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Đã lưu {len(frame)} mẫu riêng biệt gồm FP, FN và mẫu thường có dấu hiệu payload.")
 
 
 def main():
-    OUTPUT.mkdir(exist_ok=True)
-    check(demo.KET_QUA.read_bytes() == (RUN / "five_seed_results.csv").read_bytes(),
-          "Kết quả mặc định khác lượt chạy đã chọn")
+    global OUTPUT
+    # Validate all known inputs before generating anything in the app directory.
+    for path in (demo.KET_QUA, RUN / "five_seed_results.csv", ABLATION, LATENCY, SUMMARY, SAVED_ABLATION):
+        if not path.is_file():
+            raise FileNotFoundError(f"Thiếu dữ liệu đầu vào: {path}")
+    processed_dir()
+    if not list((ROOT / "datasets").rglob("data_capec_multilabel.csv")) and not (ROOT / "datasets/SR-BH 2020.zip").is_file():
+        raise FileNotFoundError("Thiếu datasets/data_capec_multilabel.csv hoặc datasets/SR-BH 2020.zip")
     baseline = pd.read_csv(demo.KET_QUA, float_precision="round_trip")
     check(baseline.groupby(["Split", "Model", "Tập"]).ngroups == len(baseline) == 60,
           "Thiếu dữ liệu đối sánh")
-    export_scores(baseline)
-    check(ABLATION.read_bytes() == (RUN / ABLATION.name).read_bytes(),
-          "Hai bảng cắt bỏ không khớp")
-    ab = pd.read_csv(ABLATION)
+    reference = pd.read_csv(RUN / "five_seed_results.csv", float_precision="round_trip")
+    compare_results(baseline, reference, ["Split", "Model", "Tập"],
+                    {"Thời gian huấn luyện (s)", "Latency (ms/mẫu)", "Peak VRAM (MB)"})
+    ab = pd.read_csv(SAVED_ABLATION, float_precision="round_trip")
+    compare_results(ab, pd.read_csv(ABLATION, float_precision="round_trip"),
+                    ["Split", "Cấu hình", "Tập"], {"Thời gian huấn luyện (s)"})
     check(ab.groupby(["Split", "Cấu hình", "Tập"]).ngroups == len(ab) == 42,
           "Thiếu dữ liệu cắt bỏ")
-    shutil.copyfile(ABLATION, OUTPUT / ABLATION.name)
-    latency = RESULTS / "table_4_16_latency_vram/latency_vram_summary.csv"
-    shutil.copyfile(latency, OUTPUT / latency.name)
-    export_cases(baseline)
+    destination = OUTPUT
+    with tempfile.TemporaryDirectory(prefix=".chuan_bi_", dir=destination.parent) as tmp:
+        OUTPUT = Path(tmp)
+        try:
+            export_scores(baseline)
+            shutil.copyfile(LATENCY, OUTPUT / LATENCY.name)
+            export_cases(baseline)
+            destination.mkdir(exist_ok=True)
+            for file in OUTPUT.iterdir():
+                os.replace(file, destination / file.name)
+        finally:
+            OUTPUT = destination
 
 
 if __name__ == "__main__":

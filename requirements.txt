@@ -5,6 +5,7 @@ matplotlib
 seaborn
 scikit-learn
 scipy
+python-docx
 ipykernel
 flask
 waitress
